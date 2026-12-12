@@ -1,8 +1,10 @@
 # Battery Saver
 
-**Autoři** · [Robert Benedikt](https://github.com/RobertBenedikt) (návrh a testování na telefonech) a OpenAI Codex (AI asistent, zdrojový kód a dokumentace).
+![Developed with OpenAI Codex](https://img.shields.io/badge/Developed_with-OpenAI_Codex-412991?logo=openai&logoColor=white)
 
 **[Stáhnout APK · Download APK](https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/BatterySaver.apk?version=11)** · [English guide](README.en.md) · [SHA-256](update.json) · Android 8+ · CZ UI
+
+**Robert Benedikt** · Nezávislý komunitní projekt.
 
 > [!IMPORTANT]
 > **Přímé zapínání a vypínání nabíjení v telefonu obvykle vyžaduje ROOT.** Na podporovaném Galaxy Note8 (greatlte, Android 13) jsme ověřili automatické zastavení nabíjení i po restartu s **Magiskem** a trvale povoleným přístupem superuživatele (su) pro Battery Saver. Samotné ladění ROOT přes ADB aplikaci trvalý přístup nezajistí. Magisk je jedna z možností správy rootu. Ani root sám nezaručuje podporu jiného telefonu.
@@ -64,3 +66,10 @@ Kontrola je výchozím nastavením zapnutá každých šest hodin nezávisle na 
 Aplikace kontaktuje GitHub pro kontrolu verze a stažení APK. Neposílá tam stav baterie. Volitelný webhook přijímá pouze povel. Rozhraní je české, služby Google Play nejsou potřeba.
 
 [Postup sestavení a vydání](docs/build.md) · [English](README.en.md)
+
+## Autoři a poděkování
+
+- **Robert Benedikt** – Tvůrce a správce projektu, architektura a požadavky.
+- **OpenAI Codex (GPT-6)** – Vývoj softwaru s podporou AI, implementace, bezpečnostní kontrola, testování a dokumentace.
+
+*Projekt vznikl ve spolupráci Roberta Benedikta a OpenAI Codex.*

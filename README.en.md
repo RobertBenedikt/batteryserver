@@ -1,8 +1,10 @@
 # Battery Saver
 
-**Authors** · [Robert Benedikt](https://github.com/RobertBenedikt) (concept and device testing) and OpenAI Codex (AI assistant, code and documentation).
+![Developed with OpenAI Codex](https://img.shields.io/badge/Developed_with-OpenAI_Codex-412991?logo=openai&logoColor=white)
 
 **[Download APK](https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/BatterySaver.apk?version=11)** · [Česky](README.md) · [SHA-256](update.json) · Android 8+ · Czech interface
+
+**Robert Benedikt** · Independent community project.
 
 > [!IMPORTANT]
 > **Switching phone charging on and off directly usually requires root access.** On the supported Galaxy Note8 (greatlte, Android 13), we verified that Battery Saver automatically paused charging after a reboot with **Magisk** configured to grant persistent superuser (su) access. Rooted ADB debugging alone does not give the app persistent access. Magisk is one option for managing root. Root alone does not guarantee support for other phones.
@@ -64,3 +66,10 @@ Automatic checks default to every six hours, independently of monitoring. Clear 
 GitHub receives version checks and APK requests. Battery readings stay off GitHub. An optional webhook receives only a command. No Google Play services required.
 
 [Build and release](docs/build.md) · [Česky](README.md)
+
+## Authors & Credits
+
+- **Robert Benedikt** – Project creator, architecture, requirements and maintainer.
+- **OpenAI Codex (GPT-6)** – AI-assisted software development, implementation, security review, testing and documentation.
+
+*This project was developed through collaboration between Robert Benedikt and OpenAI Codex.*
