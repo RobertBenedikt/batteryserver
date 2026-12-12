@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="270" viewBox="0 0 900 270">
+<rect width="900" height="270" rx="22" fill="#ecf4f1"/>
+<g fill="#fff"><rect x="18" y="18" width="276" height="234" rx="16"/><rect x="312" y="18" width="276" height="234" rx="16"/><rect x="606" y="18" width="276" height="234" rx="16"/></g>
+<g font-family="sans-serif" fill="#102f32" text-anchor="middle" font-size="17">
+<g font-size="20" font-weight="bold"><text x="156" y="58">1 · Režim / Profile</text><text x="450" y="58">2 · Dohled / Monitor</text><text x="744" y="58">3 · Aktualizace / Updates</text></g>
+<rect x="45" y="87" width="222" height="65" rx="12" fill="#d5f3e7"/><circle cx="72" cy="119" r="10" stroke="#006857" fill="white" stroke-width="2"/><circle cx="72" cy="119" r="6" fill="#006857"/>
+<text x="170" y="125">Server 24/7</text><text x="156" y="205">45 % → 60 %</text>
+<rect x="329" y="87" width="242" height="65" rx="12" fill="#006857"/><text x="450" y="125" fill="#fff">Uložit a spustit kontrolu</text><text x="450" y="205">Save and start monitoring</text>
+<rect x="630" y="87" width="228" height="65" rx="12" fill="#d5f3e7"/><path d="M651 118l7 7 12 -16" fill="none" stroke="#006857" stroke-width="4"/><text x="756" y="125">GitHub · 6 h</text><text x="744" y="196">Povolit zdroj v Androidu</text><text x="744" y="219">Allow source in Android</text>
+</g></svg>

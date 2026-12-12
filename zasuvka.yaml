@@ -1,0 +1,28 @@
+alias: Battery Saver
+mode: restart
+trigger:
+  - platform: webhook
+    webhook_id: NAHRADIT_NAHODNYM_TAJNYM_ID
+    allowed_methods: [POST]
+    local_only: true
+condition:
+  - condition: template
+    value_template: "{{ trigger.json.command in ['hot', 'off', 'on', 'hold'] }}"
+action:
+  - choose:
+      - conditions: "{{ trigger.json.command in ['off','hot'] }}"
+        sequence:
+          - service: switch.turn_off
+            target:
+              entity_id: switch.nabijecka
+      - conditions: "{{ trigger.json.command == 'on' }}"
+        sequence:
+          - service: switch.turn_on
+            target:
+              entity_id: switch.nabijecka
+  - condition: template
+    value_template: "{{ trigger.json.command in ['off','hold'] }}"
+  - delay: "01:00:00"
+  - service: switch.turn_on
+    target:
+      entity_id: switch.nabijecka
