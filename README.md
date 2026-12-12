@@ -2,6 +2,11 @@
 
 **[Stáhnout APK · Download APK](https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/BatterySaver.apk?version=10)** · [English guide](README.en.md) · [SHA-256](update.json) · Android 8+ · CZ UI
 
+> [!IMPORTANT]
+> **Přímé zapínání a vypínání nabíjení v telefonu obvykle vyžaduje ROOT.** Na podporovaném Galaxy Note8 (greatlte, Android 13) jsme ověřili automatické zastavení nabíjení i po restartu s **Magiskem** a trvale povoleným přístupem superuživatele (su) pro Battery Saver. Samotné ladění ROOT přes ADB aplikaci trvalý přístup nezajistí. Magisk je jedna z možností správy rootu. Ani root sám nezaručuje podporu jiného telefonu.
+>
+> **Bez ROOT** fungují měření, historie, upozornění a ovládání chytré zásuvky přes Home Assistant. Na Pixelu s GrapheneOS aplikace hlídá překročení 80 %. Nabíjení řídí systém.
+
 Battery Saver hlídá stav baterie a teplotu telefonů, které zůstávají dlouho na nabíječce. Hodí se třeba pro domácí server nebo nástěnný panel. Navazuje na aplikaci batteryserver. Při aktualizaci ji neodinstalovávejte, aby zůstalo uložené nastavení.
 
 ## Automatika a diagnostika · 1.5.0

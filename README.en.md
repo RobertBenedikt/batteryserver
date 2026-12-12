@@ -2,6 +2,11 @@
 
 **[Download APK](https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/BatterySaver.apk?version=10)** · [Česky](README.md) · [SHA-256](update.json) · Android 8+ · Czech interface
 
+> [!IMPORTANT]
+> **Switching phone charging on and off directly usually requires root access.** On the supported Galaxy Note8 (greatlte, Android 13), we verified that Battery Saver automatically paused charging after a reboot with **Magisk** configured to grant persistent superuser (su) access. Rooted ADB debugging alone does not give the app persistent access. Magisk is one option for managing root. Root alone does not guarantee support for other phones.
+>
+> **No root required** for monitoring, history, alerts or Home Assistant smart plug control. On a Pixel running GrapheneOS, Battery Saver monitors the 80% threshold. The OS controls charging.
+
 Monitor charge level and temperature on an Android phone that stays plugged in for weeks, such as a home server or wall panel. Battery Saver updates the former batteryserver app in place. Keep it installed to preserve settings.
 
 ## Automatic selection and diagnostics · 1.5.0
