@@ -21,7 +21,8 @@ public class Watch extends Service {
   }catch(IOException ignored){}
   return root(-2);
  }
- private static long verified=-1,retryAt=0;
+ private static volatile long verified=-1,retryAt=0;
+ static boolean verifiedAccess(){return available()&&(node.canWrite()||(verified>=0&&SystemClock.elapsedRealtime()-verified<900000));}
  private static String failure="";
  static int root(int op)throws IOException{
   if(!available())throw new IOException("nepodporovaný model");

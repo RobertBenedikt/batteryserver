@@ -29,6 +29,24 @@ class Test{
   }
   assert Rules.pause("hot",false)&&!Rules.pause("unknown",true);
   count+=2;
+  for(int mode=0;mode<=4;mode++)for(int cap=-1;cap<=1;cap++)
+   for(boolean access:new boolean[]{true,false})for(boolean plug:new boolean[]{true,false}){
+    int expectedMethod=mode!=0?mode:access?1:plug?3:cap==1?2:4;
+    assert Rules.select(mode,access,plug,Rules.monitor(cap,false))==expectedMethod;count++;
+   }
+  for(int pct=0;pct<=100;pct++){
+   assert Rules.exceeds(pct,true)==(pct>80);
+   assert !Rules.exceeds(pct,false);
+   assert Rules.manualHigh(Rules.SYSTEM,60,pct,true)==(pct>=60);
+   assert !Rules.manualHigh(Rules.SYSTEM,80,pct,true);
+   assert Rules.manualHigh(Rules.ALERT,80,pct,true)==(pct>=80);
+   assert !Rules.manualHigh(Rules.PLUG,60,pct,true);
+   count+=6;
+  }
+  assert Rules.select(0,false,false,Rules.monitor(-1,true))==Rules.SYSTEM;
+  assert Rules.select(0,false,false,Rules.monitor(0,true))==Rules.ALERT;
+  assert Rules.select(0,false,true,Rules.monitor(-1,true))==Rules.PLUG;
+  count+=3;
   System.out.println(count+" OK");
  }
 }

@@ -7,7 +7,8 @@ import android.graphics.drawable.*;
 import android.widget.*;
 import android.view.*;
 public class Main extends Activity {
- LinearLayout box; TextView level,log,updateInfo; SharedPreferences s; Handler timer=new Handler();
+ LinearLayout box; TextView level,log,updateInfo,deviceInfo; Device device; SharedPreferences s; Handler timer=new Handler();
+ Runnable plan;
  boolean dark;
  int green=0xff006857,ink=0xff102f32;
  int dp(int x){return Math.round(x*getResources().getDisplayMetrics().density);}
@@ -29,12 +30,19 @@ public class Main extends Activity {
   level.setText((r.p<0?"—":r.p)+" %    "+(r.t==-999?"?":String.format("%.1f",r.t/10f))+" °C\n"+(r.power?"Napájení připojeno":"Na baterii"));
   boolean on=s.getBoolean("active",false);
   level.append("\n"+(r.charging?"Nabíjí":"Nenabíjí")+" · "+History.current(r.ma,r.mv));
-  log.setText((on?"Aktivní • "+names[s.getInt("mode",0)]+(s.getBoolean("direct",false)?" • přímé řízení Note8":getSharedPreferences("settings",0).getString("url","").isEmpty()?" • pouze upozornění":" • zásuvka")+"\n"+s.getString("last","Kontroluji…"):"Dohled vypnut")+(getSystemService(NotificationManager.class).areNotificationsEnabled()?"":"\nOznámení jsou zakázaná"));
+  int method=device.active(Main.this);
+  int selected=Device.choice(Main.this);
+  String state=(selected==Rules.AUTO?"Auto → ":"")+Device.methods[method];
+  deviceInfo.setText(device.title()+"\nSystémový limit • "+device.limit());
+  int profile=s.getInt("mode",0);
+  int lo=profile==4?s.getInt("lo",45):Rules.low[profile];
+  int hi=profile==4?s.getInt("hi",60):Rules.high[profile];
+  log.setText((on?state+"\n"+names[profile]+" · "+lo+"–"+hi+" %"+(method==Rules.SYSTEM?" • meze pro upozornění":"")+"\n"+s.getString("last","Kontroluji…"):"Dohled vypnut")+(getSystemService(NotificationManager.class).areNotificationsEnabled()?"":"\nOznámení jsou zakázaná"));
   Updates.render(Main.this);
   timer.postDelayed(this,2500);
  }};
  String[] names={"Stálý provoz","Každý den","Rezerva","Server 24/7","Vlastní"};
- protected void onResume(){super.onResume();refresh.run();}
+ protected void onResume(){super.onResume();device=new Device(this);if(plan!=null)plan.run();refresh.run();}
  protected void onPause(){timer.removeCallbacks(refresh);super.onPause();}
  public void onCreate(Bundle b){
   dark=(getResources().getConfiguration().uiMode & 48)==32;
@@ -47,7 +55,9 @@ public class Main extends Activity {
   label("Battery Saver",25,0);
   Updates.schedule(this);
   level=label("",22,green);log=label("",15,0xffd5f3e7);
-  label(Build.MANUFACTURER+" "+Build.MODEL+" · Android "+Build.VERSION.RELEASE+"\n"+Watch.capabilities(),15,-1);
+  device=new Device(this);
+  deviceInfo=label(device.title(),15,-1);
+  button("Diagnostika zařízení",-1,()->Device.show(this));
   button("Historie baterie a odběru",-1,()->History.show(this));
   label("Režim nabíjení",19,0);
   RadioGroup modes=new RadioGroup(this);
@@ -68,13 +78,32 @@ public class Main extends Activity {
   modes.setOnCheckedChangeListener((g,id)->fields.setVisibility(id==105?0:8));
   label("Na dolní mezi připojit, na horní odpojit. Od 40 °C pauza do 36 °C. Kontrola přibližně po 15 minutách, systém ji může odložit.",15,0);
   label("Způsob řízení",19,0);
-  CheckBox direct=new CheckBox(this);
-  direct.setText("Automaticky vypínat a zapínat nabíjení na Note8");
-  direct.setChecked(s.getBoolean("direct",false));add(direct,-1);
-  if(!Watch.available())direct.setVisibility(8);
-  if(Watch.available())label("Při pauze běží telefon na baterii. Kontrola při změně stavu a po 30 s za běhu. Přístup přes ADB platí do restartu. Pro trvalé řízení je nutný správce root pro aplikace.",14,0);
+  RadioGroup control=new RadioGroup(this);
+  for(int j=0;j<Device.methods.length;j++){
+   if(j==Rules.DIRECT&&!Watch.available())continue;
+   RadioButton v=new RadioButton(this);v.setId(201+j);v.setText(Device.methods[j]);
+   v.setTextColor(ink);v.setTextSize(16);v.setPadding(dp(6),dp(8),0,dp(8));control.addView(v);
+  }
+  control.check(201+Device.choice(this));add(control,-1);
+  label("Automatika při uložení použije ověřený přepínač Note8, jinak zadanou zásuvku, dohled nad 80 % na Pixelu s GrapheneOS nebo upozornění. Dohled nad 80 % pouze hlídá překročení. Systémové nastavení nemění.",14,0);
+  if(Watch.available())label("Přímé řízení vyžaduje oprávnění. Přístup přes ADB platí do restartu. Pro su nejprve ověřte přístup v diagnostice. Při pauze běží telefon na baterii.",14,0);
   EditText url=new EditText(this);url.setHint("HTTPS webhook • volitelné");url.setSingleLine();url.setInputType(129);url.setText(getSharedPreferences("settings",0).getString("url",""));add(url,-1);
-  label("Bez přímého řízení a adresy aplikace pouze upozorňuje. S adresou ihned po aktivaci odešle pokyn do Home Assistantu. Použijte jen zásuvku vyhrazenou pro nabíječku.",14,0);
+  label("Zásuvku používejte pouze pro nabíječku. Uložením režimu se zásuvkou odešlete první povel.",14,0);
+  TextView preview=label("",15,0xffd5f3e7);
+  plan=()->{
+   int pick=control.getCheckedRadioButtonId()-201;
+   int target=Rules.select(pick,Watch.verifiedAccess()||s.getBoolean("direct",false),url.length()>0,device.monitor());
+   preview.setText("Po uložení • "+Device.methods[target]+(target==Rules.SYSTEM&&device.cap!=1?"\nZapnutí limitu není potvrzené.":""));
+  };
+  control.setOnCheckedChangeListener((g,id)->plan.run());
+  url.addTextChangedListener(new android.text.TextWatcher(){
+   public void beforeTextChanged(CharSequence t,int a,int b,int n){}
+   public void onTextChanged(CharSequence t,int a,int b,int n){plan.run();}
+   public void afterTextChanged(android.text.Editable t){}
+  });
+  plan.run();
+  java.util.function.IntSupplier target=()->Rules.select(control.getCheckedRadioButtonId()-201,
+    Watch.verifiedAccess()||s.getBoolean("direct",false),url.length()>0,device.monitor());
   JobScheduler js=getSystemService(JobScheduler.class);
   Runnable save=()->{
    int low=45,high=60;
@@ -84,9 +113,12 @@ public class Main extends Activity {
     if(!Rules.valid(low,high)){bounds[1].setError("Meze 1–100 %, rozdíl alespoň 2 body");return;}
    }
    String u=url.getText().toString().trim();
-   if(direct.isChecked()&&(!Watch.available()||!u.isEmpty())){
-    Toast.makeText(this,"Vyžaduje Note8 s Androidem 13 a prázdnou adresu",1).show();return;}
-   if(s.getBoolean("direct",false)&&!direct.isChecked()){
+   int pick=control.getCheckedRadioButtonId()-201;
+   boolean direct=target.getAsInt()==Rules.DIRECT;
+   if(pick==Rules.PLUG&&u.isEmpty()){url.setError("Vyplňte adresu zásuvky");return;}
+   if(direct&&!Watch.available()){
+    Toast.makeText(this,"Vyžaduje Note8 s Androidem 13",1).show();return;}
+   if(s.getBoolean("direct",false)&&!direct){
     Toast.makeText(this,"Nejprve vypněte dohled",1).show();return;}
    if(!u.isEmpty()&&!u.matches("https://[^/\\s]+/api/webhook/[A-Za-z0-9_-]+")){url.setError("Zadejte HTTPS adresu /api/webhook/…");return;}
    if(Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0)requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},1);
@@ -94,26 +126,26 @@ public class Main extends Activity {
    getSharedPreferences("settings",0).edit().putString("url",u).apply();
    SharedPreferences.Editor edit=s.edit();
    if(modes.getCheckedRadioButtonId()==105)edit.putInt("lo",low).putInt("hi",high);
-   edit.putBoolean("controlSelected",true).putBoolean("active",true).putBoolean("direct",direct.isChecked()).putInt("mode",modes.getCheckedRadioButtonId()-101).remove("last").apply();
-   if(direct.isChecked()){
+   edit.putBoolean("controlSelected",true).putBoolean("active",true).putBoolean("direct",direct).putInt("choice",pick).remove("capSeen").remove("plugExpected").putInt("mode",modes.getCheckedRadioButtonId()-101).remove("last").apply();
+   if(direct){
     try{startForegroundService(new Intent(this,Watch.class));}catch(RuntimeException e){Boot.warn(this);}
    }
    Check.queue.execute(()->Check.runCheck(getApplicationContext()));
    timer.removeCallbacks(refresh);refresh.run();
   };
   Runnable verify=()->{
-   if(!direct.isChecked()){save.run();return;}
-   if(url.length()>0){url.setError("Pro přímé řízení nechte prázdné");return;}
+   if(target.getAsInt()!=Rules.DIRECT){save.run();return;}
+
    Toast.makeText(this,"Ověřuji přístup k přepínači…",0).show();
    Check.queue.execute(()->{
-    try{Watch.probe();runOnUiThread(()->{if(!isFinishing()&&!isDestroyed()&&direct.isChecked())save.run();});}
+    try{Watch.probe();runOnUiThread(()->{if(!isFinishing()&&!isDestroyed()&&target.getAsInt()==Rules.DIRECT)save.run();});}
     catch(java.io.IOException e){runOnUiThread(()->{
      if(!isFinishing()&&!isDestroyed())new AlertDialog.Builder(this).setTitle("Automatika nebyla aktivována")
       .setMessage(e.getMessage()+". Původní nastavení zůstává. Samotné ladění ROOT nestačí.").setPositiveButton("OK",null).show();
     });}
    });
   };
-  if(Watch.available())button("Ověřit a zapnout automatiku Note8",green,()->{direct.setChecked(true);verify.run();});
+  if(Watch.available())button("Ověřit a zapnout automatiku Note8",green,()->{control.check(202);verify.run();});
   button("Uložit a spustit kontrolu",Watch.available()?-1:green,verify);
   button("Vypnout dohled", -1,()->{
    boolean wasDirect=s.getBoolean("direct",false);
@@ -125,13 +157,13 @@ public class Main extends Activity {
       .setMessage("Obnovení nabíjení se nepodařilo. Zkontrolujte oprávnění root a restartujte telefon.").setPositiveButton("OK",null).show());
     }
    });
-   direct.setChecked(false);stopService(new Intent(this,Watch.class));js.cancel(71);getSystemService(NotificationManager.class).cancel(1);
+   control.check(201);plan.run();stopService(new Intent(this,Watch.class));js.cancel(71);getSystemService(NotificationManager.class).cancel(1);
    timer.removeCallbacks(refresh);refresh.run();
    if(!wasDirect)Toast.makeText(this,"Zkontrolujte ručně napájení zásuvky.",1).show();
   });
   Updates.controls(this);
   button("Nastavení baterie telefonu",-1,()->{
-   try{startActivity(new Intent("android.intent.action.POWER_USAGE_SUMMARY"));}catch(Exception e){startActivity(new Intent("android.settings.SETTINGS"));}
+   Device.settings(this);
   });
  }
 }

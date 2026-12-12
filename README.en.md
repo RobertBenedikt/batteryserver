@@ -1,8 +1,20 @@
 # Battery Saver
 
-**[Download APK](https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/BatterySaver.apk?version=9)** · [Česky](README.md) · [SHA-256](update.json) · Android 8+ · Czech interface
+**[Download APK](https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/BatterySaver.apk?version=10)** · [Česky](README.md) · [SHA-256](update.json) · Android 8+ · Czech interface
 
 Monitor charge level and temperature on an Android phone that stays plugged in for weeks, such as a home server or wall panel. Battery Saver updates the former batteryserver app in place. Keep it installed to preserve settings.
+
+## Automatic selection and diagnostics · 1.5.0
+
+Open **Diagnostika zařízení** for device identity, detected OS, access and recommended control. **Baterie systému** opens Android battery settings. OS identification uses visible system packages and build information. Hidden identifiers may leave the distribution unknown.
+
+Under **Způsob řízení**, select **Automatika** and review the preview before saving. Direct control requires verified access. On the Note8, tap **Ověřit přístup** in diagnostics to check access. Authorize su only if intended. Once saved, the plug and direct control never silently switch to each other. Switch manually and verify power.
+
+![Automatic selection order](docs/auto.svg)
+
+**Pixel with GrapheneOS** may hide the charge limit setting. Without a plug, Auto then monitors 80% and marks the switch state as unknown. A powered phone above 80% triggers an alert. A lower custom threshold still prompts manual disconnection at that level. When the setting is visibly off, Auto uses profile alerts instead. Select **Dohled nad 80 %** for manual monitoring on any model. Being plugged in without charging does not prove bypass operation.
+
+**Failures** • Lost Note8 access triggers a warning. At the next check the app compares phone power with the previous plug command. This indirect check cannot distinguish an unplugged cable from a failed switch.
 
 ## What's new in 1.4.0
 
@@ -24,8 +36,8 @@ The app detects the manufacturer, model and Android version, lists supported con
 
 | Control | Settings and behavior |
 |---|---|
-| Alerts, including Pixel | Leave direct control unchecked and the URL empty. You receive alerts and switch power manually. |
-| Smart plug | Enter the HTTPS webhook from the [setup guide](docs/plug.md). Use a dedicated charger outlet. |
+| Alerts, including Pixel | Choose **Pouze upozornění**. You receive alerts and switch power manually. |
+| Smart plug | Choose **Chytrá zásuvka** and enter the HTTPS webhook from the [setup guide](docs/plug.md). Use a dedicated charger outlet. |
 | Experimental direct control | Only for a Galaxy Note8 greatlte running Android 13 with batt_slate_mode and switch access. Leave the URL empty and tap **Ověřit a zapnout automatiku Note8**. Granting su gives this app full root access. ADB debugging alone is insufficient. |
 
 **Temporary Note8 access** expires on reboot. If an administrator explicitly assigns the driver group to the app UID before upgrading a legacy active alerts-only configuration without a webhook, the upgrade activates direct control once. Stop monitoring and reboot before uninstalling to prevent UID reuse. After restarting, app-level su or a renewed grant is required. “Pouze upozornění” means alerts only.

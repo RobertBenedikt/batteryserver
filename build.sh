@@ -5,7 +5,7 @@ A=${ANDROID_JAR:-../android-35/android.jar}
 mkdir -p out
 "$B/aapt2" compile --dir res -o out/res.zip
 "$B/aapt2" link -I "$A" --manifest AndroidManifest.xml --java out -o out/base.apk out/res.zip
-java com.sun.tools.javac.Main -source 8 -target 8 -classpath "$A" -d out History.java Updates.java Boot.java Watch.java Main.java Check.java Rules.java out/cz/baterie/straz/R.java
+java com.sun.tools.javac.Main -source 8 -target 8 -classpath "$A" -d out Device.java History.java Updates.java Boot.java Watch.java Main.java Check.java Rules.java out/cz/baterie/straz/R.java
 "$B/d8" --min-api 26 --lib "$A" --output out out/cz/baterie/straz/*.class
 zip -jq out/base.apk out/classes.dex
 "$B/zipalign" -f 4 out/base.apk out/aligned.apk

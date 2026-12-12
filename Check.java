@@ -35,7 +35,20 @@ public class Check extends JobService {
   String action=Rules.decide(lo,hi,r.p,r.t,s.getBoolean("hot",false));
   s.edit().putBoolean("hot",action.equals("hot")).apply();
   boolean direct=s.getBoolean("direct",false);
-  String url=direct?"":c.getSharedPreferences("settings",0).getString("url","");
+  if(!direct&&!c.getSystemService(UserManager.class).isUserUnlocked())return;
+  Device device=new Device(c);
+  int method=direct?Rules.DIRECT:device.active(c);
+  String url=method==Rules.PLUG?Device.url(c):"";
+  boolean system=method==Rules.SYSTEM;
+  boolean limitLost=!direct&&Device.choice(c)==Rules.AUTO&&s.getBoolean("capSeen",false)&&device.cap!=1&&(method==Rules.ALERT||system);
+  if(system&&device.cap==1)s.edit().putBoolean("capSeen",true).apply();
+  boolean above=system&&Rules.exceeds(r.p,r.power);
+  boolean manual=Rules.manualHigh(method,hi,r.p,r.power);
+  boolean mismatch=method==Rules.PLUG&&s.contains("plugExpected")&&s.getBoolean("plugExpected",false)!=r.power;
+  if(s.getInt("diagnosedMethod",-1)!=method){
+   android.util.Log.i("BatterySaver","System="+device.os+" cap="+device.cap+" method="+method);
+   s.edit().putInt("diagnosedMethod",method).apply();
+  }
   boolean error=false;
   String msg=action.equals("hot")?"Vysoká teplota • odpojte a nechte vychladnout":
    action.equals("off")?(r.power?"Horní mez • odpojte napájení":"Nad horní mezí"):
@@ -46,6 +59,14 @@ public class Check extends JobService {
     String state=Watch.apply(c,s,action);
     if(!action.equals("unknown"))msg=state+(action.equals("hot")?" • teplotní pauza":"");
    }catch(java.io.IOException e){error=true;msg="Automatika selhala • "+e.getMessage()+" • ověřte napájení";}
+  }else if(system&&!action.equals("hot")&&!action.equals("unknown")){
+   if(above)msg="Překročen limit 80 % • "+(r.charging?"stále nabíjí":"nyní nenabíjí")+" • ověřte nastavení systému";
+   else if(manual)msg="Dosažena vlastní mez "+hi+" % • odpojte napájení. Systémový limit je vyšší.";
+   else if(action.equals("on")&&!r.power)msg="Dolní mez • připojte nabíječku";
+   else if(r.p==80&&r.power)msg=r.charging?"80 % • zatím nabíjí":"80 % • připojeno bez nabíjení";
+   else msg="Dohled nad 80 % • pod limitem";
+   if(device.cap==0){error=true;msg+="\nSystémový limit je vypnutý.";}
+   if(device.cap<0&&!limitLost)msg+="\nStav přepínače nelze ověřit.";
   }else if(!url.isEmpty()&&!action.equals("unknown")){
    HttpsURLConnection h=null;
    try{
@@ -54,16 +75,21 @@ public class Check extends JobService {
     h.setRequestMethod("POST");h.setDoOutput(true);h.setRequestProperty("Content-Type","application/json");
     try(java.io.OutputStream o=h.getOutputStream()){o.write(("{\"command\":\""+action+"\"}").getBytes("UTF-8"));}
     if(h.getResponseCode()/100!=2)throw new java.io.IOException();
-    msg+="\nWebhook přijat • stav zásuvky neověřen";
+    if(!action.equals("hold"))s.edit().putBoolean("plugExpected",action.equals("on")).apply();
+    msg=action.equals("hot")?"Teplota • odesláno vypnutí":action.equals("off")?"Odesláno vypnutí":action.equals("on")?"Odesláno zapnutí":"Zásuvka • beze změny";
+    if(mismatch){error=true;msg+="\nNapájení neodpovídá předchozímu povelu. Ověřte zásuvku a kabel.";}
+    else msg+="\nWebhook přijat • stav zásuvky neověřen";
    }catch(Exception e){error=true;msg+="\nChyba spojení se zásuvkou";}
    finally{if(h!=null)h.disconnect();}
   }
-  if(!s.getBoolean("active",false)||direct!=s.getBoolean("direct",false)||(!direct&&!url.equals(c.getSharedPreferences("settings",0).getString("url",""))))return;
+  if(limitLost){error=true;msg+="\nSystémový limit už nelze potvrdit • ověřte nastavení.";}
+  if(!s.getBoolean("active",false)||direct!=s.getBoolean("direct",false)||(!direct&&method!=device.active(c))||
+      (method==Rules.PLUG&&!url.equals(Device.url(c))))return;
   History.record(c,r,action,error);
   s.edit().putString("last",android.text.format.DateFormat.format("dd.MM. HH:mm",System.currentTimeMillis())+"   "+msg).apply();
   NotificationManager n=c.getSystemService(NotificationManager.class);
   n.createNotificationChannel(new NotificationChannel("limits","Meze baterie",4));
-  if(error||action.equals("hot")||action.equals("unknown")||(!direct&&r.power&&action.equals("off"))||(!r.power&&action.equals("on"))){
+  if(error||action.equals("hot")||action.equals("unknown")||manual||above||(!r.power&&action.equals("on")&&method!=Rules.PLUG)){
    PendingIntent open=PendingIntent.getActivity(c,0,new Intent(c,Main.class),PendingIntent.FLAG_IMMUTABLE);
    n.notify(1,new Notification.Builder(c,"limits").setSmallIcon(R.drawable.cell).setContentTitle("Battery Saver • "+(r.p<0?"?":r.p)+" %").setContentText(msg).setStyle(new Notification.BigTextStyle().bigText(msg)).setContentIntent(open).setOnlyAlertOnce(true).build());
   }else n.cancel(1);

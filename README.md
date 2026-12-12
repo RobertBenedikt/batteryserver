@@ -1,8 +1,20 @@
 # Battery Saver
 
-**[Stáhnout APK · Download APK](https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/BatterySaver.apk?version=9)** · [English guide](README.en.md) · [SHA-256](update.json) · Android 8+ · CZ UI
+**[Stáhnout APK · Download APK](https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/BatterySaver.apk?version=10)** · [English guide](README.en.md) · [SHA-256](update.json) · Android 8+ · CZ UI
 
 Battery Saver hlídá stav baterie a teplotu telefonů, které zůstávají dlouho na nabíječce. Hodí se třeba pro domácí server nebo nástěnný panel. Navazuje na aplikaci batteryserver. Při aktualizaci ji neodinstalovávejte, aby zůstalo uložené nastavení.
+
+## Automatika a diagnostika · 1.5.0
+
+Otevřete **Diagnostika zařízení**. Uvidíte model, rozpoznaný systém, dostupná oprávnění a doporučený způsob řízení. **Baterie systému** otevře nastavení Androidu. Systém se rozpoznává podle dostupných systémových balíčků a údajů o sestavení. Pokud je Android skryje, přesná distribuce zůstane neurčená.
+
+V části **Způsob řízení** vyberte **Automatika** a zkontrolujte náhled před uložením. Přímé řízení vyžaduje ověřený přístup. Na Note8 lze v diagnostice zvolit **Ověřit přístup**. Pokud používáte správce root, povolte su jen po vlastním rozhodnutí. Po uložení se přímé řízení a zásuvka samy navzájem nepřepínají. Změnu proveďte ručně a zkontrolujte napájení.
+
+![Pořadí výběru regulace](docs/auto.svg)
+
+**Pixel s GrapheneOS** může aplikaci skrýt stav limitu. V tom případě automatika bez zásuvky sleduje 80 % a přizná neověřený stav. Telefon s připojeným napájením nad 80 % vyvolá upozornění. Při nižší vlastní mezi přijde výzva k ručnímu odpojení už na ní. Zjištěný vypnutý limit znamená v automatice pouze profilová upozornění. Ruční dohled nad 80 % lze vybrat na každém modelu. Připojení bez nabíjení samo nepotvrzuje přímé napájení mimo baterii.
+
+**Chyby** • Po ztrátě ověřeného přístupu Note8 aplikace hlásí problém. U zásuvky porovná při další kontrole napájení telefonu s minulým povelem. Jde o nepřímou kontrolu, která nerozliší vytažený kabel od selhání zásuvky.
 
 ## Novinky 1.4.0
 
@@ -24,8 +36,8 @@ Aplikace rozpozná výrobce, model a verzi Androidu. Zobrazí dostupné možnost
 
 | Způsob | Nastavení a chování |
 |---|---|
-| Upozornění, včetně Pixelu | Přímé řízení nechte vypnuté a adresu prázdnou. Telefon upozorní na překročení mezí. Nabíjení ovládáte sami. |
-| Chytrá zásuvka | Vložte HTTPS webhook podle [návodu](docs/plug.md). Použijte zásuvku vyhrazenou pro nabíječku. |
+| Upozornění, včetně Pixelu | Zvolte **Pouze upozornění**. Telefon upozorní na překročení mezí. Nabíjení ovládáte sami. |
+| Chytrá zásuvka | Zvolte **Chytrá zásuvka** a vložte HTTPS webhook podle [návodu](docs/plug.md). Použijte zásuvku vyhrazenou pro nabíječku. |
 | Přímé řízení, experimentální | Pouze Note8 greatlte s Androidem 13, dostupným batt_slate_mode a přístupem k přepínači. Ponechte prázdnou adresu a klepněte na **Ověřit a zapnout automatiku Note8**. Oprávnění su dává aplikaci plný root. Ladění ADB samo nestačí. |
 
 **Dočasné oprávnění Note8** platí jen do restartu. Pokud správce výslovně přidělí skupinu přepínače UID aplikace před přechodem ze staré verze s aktivními upozorněními bez webhooku, aplikace při první takové aktualizaci zapne automatiku. Před odinstalací vypněte dohled a restartujte telefon, aby oprávnění nemohla zdědit jiná aplikace. Pro obnovu po restartu je zapotřebí funkční su pro aplikace nebo nové přidělení přístupu. Stav „pouze upozornění“ znamená, že se nabíjení samo nevypne.

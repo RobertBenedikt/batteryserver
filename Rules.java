@@ -1,5 +1,18 @@
 package cz.baterie.straz;
 class Rules {
+ static final int AUTO=0,DIRECT=1,SYSTEM=2,PLUG=3,ALERT=4;
+ // Select an actuator only on save. Re-evaluate the passive monitor at each check.
+ static boolean monitor(int cap,boolean graphPixel){return cap==1||(cap<0&&graphPixel);}
+ static int select(int choice,boolean direct,boolean plug,boolean monitor){
+  if(choice!=AUTO)return choice;
+  if(direct)return DIRECT;
+  if(plug)return PLUG;
+  return monitor?SYSTEM:ALERT;
+ }
+ static boolean exceeds(int p,boolean plugged){return plugged&&p>80;}
+ static boolean manualHigh(int method,int hi,int p,boolean plugged){
+  return plugged&&p>=hi&&(method==ALERT||(method==SYSTEM&&hi<80));
+ }
  static int[] low={45,55,70,45}, high={65,80,90,60};
  static boolean valid(int lo,int hi){return lo>=1 && hi<=100 && hi-lo>=2;}
  static boolean pause(String a,boolean wasPaused){
