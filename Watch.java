@@ -7,57 +7,89 @@ import java.io.*;
 public class Watch extends Service {
  static final File node=new File("/sys/class/power_supply/battery/batt_slate_mode");
  static boolean available(){
-  return "greatlte".equals(Build.DEVICE)&&Build.VERSION.SDK_INT==33&&node.exists();
+  return "greatlte".equals(Build.DEVICE)&&Build.VERSION.SDK_INT==33;
+ }
+ static String capabilities(){
+  if(!available())return "Upozornění a zásuvka • přímé řízení nepodporováno";
+  if(node.canWrite())return "Note8 • přístup k přepínači dostupný do restartu";
+  return "Note8 • nutné ověřit su pro aplikace nebo přidělit přístup přes ADB";
  }
  static int read() throws IOException {
   try(FileInputStream f=new FileInputStream(node)){
    int v=f.read()-48;
-   if(v<0||v>1)throw new IOException();
-   return v;
-  }
+   if(v==0||v==1)return v;
+  }catch(IOException ignored){}
+  return root(-2);
  }
- private static long verified=-1, retryAt=0;
- // Only literal commands for this one driver, no arguments from intents or settings.
- static synchronized void root(int operation)throws IOException{
+ private static long verified=-1,retryAt=0;
+ private static String failure="";
+ static int root(int op)throws IOException{
+  if(!available())throw new IOException("nepodporovaný model");
   String command;
-  switch(operation){
+  switch(op){
+   case -2: command="cat /sys/class/power_supply/battery/batt_slate_mode";break;
    case -1: command="test -w /sys/class/power_supply/battery/batt_slate_mode";break;
    case 0: command="echo 0 > /sys/class/power_supply/battery/batt_slate_mode";break;
    case 1: command="echo 1 > /sys/class/power_supply/battery/batt_slate_mode";break;
-   default: throw new IOException();
+   default:throw new IOException("neplatná volba");
   }
-  if(!available())throw new IOException();
-  ProcessBuilder builder=new ProcessBuilder("su","-c",command);
-  java.lang.Process child=builder.start();
+  java.lang.Process child;
+  try{child=new ProcessBuilder("su","-c",command).start();}
+  catch(IOException e){throw new IOException("chybí su pro aplikace nebo přístup po restartu");}
   try{
-   if(!child.waitFor(25,java.util.concurrent.TimeUnit.SECONDS)||child.exitValue()!=0)throw new IOException();
-  }catch(InterruptedException e){Thread.currentThread().interrupt();throw new IOException(e);}
+   if(!child.waitFor(25,java.util.concurrent.TimeUnit.SECONDS)||child.exitValue()!=0)
+    throw new IOException("správce root nebo ovladač odmítl přístup");
+   if(op==-2){
+    int v=child.getInputStream().read()-48;
+    if(v!=0&&v!=1)throw new IOException("nečitelný přepínač");
+    return v;
+   }
+   return 0;
+  }catch(InterruptedException e){Thread.currentThread().interrupt();throw new IOException("přerušeno");}
   finally{if(child.isAlive())child.destroyForcibly();}
  }
- static synchronized void set(int v)throws IOException{
-  if(!available())throw new IOException();
-  if(read()==v)return;
-  root(v);
-  if(read()!=v)throw new IOException();
+ static synchronized void probe()throws IOException{
+  if(!available())throw new IOException("nepodporovaný model");
+  if(!node.canWrite())root(-1);
+  read();
+  verified=SystemClock.elapsedRealtime();retryAt=0;
  }
- static synchronized String apply(SharedPreferences s,String a)throws IOException{
+ static synchronized void set(int v)throws IOException{
+  if(!available()||(v!=0&&v!=1))throw new IOException("nepodporovaný přepínač");
+  if(read()==v)return;
+  if(node.canWrite()){
+   try(FileOutputStream out=new FileOutputStream(node)){out.write(new byte[]{(byte)('0'+v),10});}
+   catch(IOException e){throw new IOException("ovladač odmítl zápis");}
+  }else root(v);
+  if(read()!=v)throw new IOException("ovladač nepotvrdil změnu");
+ }
+ static synchronized String apply(Context c,SharedPreferences s,String a)throws IOException{
   if(!s.getBoolean("active",false)||!s.getBoolean("direct",false))return "";
   long now=SystemClock.elapsedRealtime();
-  if(now<retryAt)throw new IOException();
+  if(now<retryAt&&!node.canWrite())throw new IOException(failure);
   try{
-   if(verified<0||now-verified>=900000){root(-1);verified=now;}
+   if(verified<0||now-verified>=900000)probe();
    if(!s.getBoolean("direct",false))return "";
-   boolean paused=s.getBoolean("paused",false);
-   if(a.equals("hot")||a.equals("off"))paused=true;
-   if(a.equals("on")||a.equals("unknown"))paused=false;
+   boolean paused=Rules.pause(a,s.getBoolean("paused",false));
+   boolean changed=read()!=(paused?1:0);
    set(paused?1:0);
    s.edit().putBoolean("paused",paused).apply();
-   return read()==1?"Nabíjení pozastaveno":"Nabíjení povoleno";
-  }catch(IOException e){verified=-1;retryAt=SystemClock.elapsedRealtime()+60000;throw e;}
+   if(changed)SystemClock.sleep(2500);
+   Check.Reading after=new Check.Reading(c);
+   if(paused&&after.charging){
+    SystemClock.sleep(2500);
+    after=new Check.Reading(c);
+    if(after.charging)throw new IOException("přepínač zapnutý, telefon stále hlásí nabíjení");
+   }
+   if(paused)return "Pauza potvrzena • telefon nenabíjí";
+   return after.charging?"Nabíjení potvrzeno":"Nabíjení povoleno • nyní nenabíjí";
+  }catch(IOException e){
+   failure=e.getMessage();verified=-1;retryAt=SystemClock.elapsedRealtime()+60000;throw e;
+  }
  }
  Handler h=new Handler(Looper.getMainLooper());
  Runnable tick=new Runnable(){public void run(){
-  if(!Check.prefs(Watch.this).getBoolean("direct",false)){stopSelf();return;}
+  if(!Check.prefs(Watch.this).getBoolean("direct",false)||!Check.prefs(Watch.this).getBoolean("active",false)){stopSelf();return;}
   Check.queue.execute(()->Check.runCheck(getApplicationContext()));
   h.postDelayed(this,30000);
  }};

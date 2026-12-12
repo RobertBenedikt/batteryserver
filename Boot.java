@@ -10,6 +10,17 @@ public class Boot extends BroadcastReceiver {
   if(!Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)&&!Intent.ACTION_BOOT_COMPLETED.equals(a)&&!Intent.ACTION_LOCKED_BOOT_COMPLETED.equals(a))return;
   SharedPreferences d=c.createDeviceProtectedStorageContext().getSharedPreferences("boot",0);
   if(!d.getBoolean("active",false))return;
+  // Migrate an existing alerts-only profile once, only when an administrator
+  // has explicitly assigned the driver group to this app's private UID.
+  if(Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)&&Watch.available()&&
+     !d.contains("controlSelected")&&!d.getBoolean("direct",false)&&
+     c.getSystemService(UserManager.class).isUserUnlocked()&&
+     c.getSharedPreferences("settings",0).getString("url","").isEmpty()){
+   try{
+    if(Watch.node.canWrite()&&android.system.Os.stat(Watch.node.getPath()).st_gid==android.os.Process.myUid())
+     d.edit().putBoolean("controlSelected",true).putBoolean("direct",true).apply();
+   }catch(android.system.ErrnoException ignored){}
+  }
   if(d.getBoolean("direct",false)){
    try{c.startForegroundService(new Intent(c,Watch.class));}
    catch(RuntimeException e){warn(c);}

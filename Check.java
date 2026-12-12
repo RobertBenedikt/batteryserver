@@ -11,13 +11,17 @@ public class Check extends JobService {
  static final ExecutorService queue=Executors.newSingleThreadExecutor();
  static SharedPreferences prefs(Context c){return c.createDeviceProtectedStorageContext().getSharedPreferences("boot",0);}
  static class Reading {
-  int p=-1,t=-999; boolean power;
+  int p=-1,t=-999; boolean power,charging; int mv,ma=Integer.MIN_VALUE;
   Reading(Context c){
    Intent i=c.registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
    if(i==null)return;
    int size=i.getIntExtra("scale",0),l=i.getIntExtra("level",-1);
    if(size>0&&l>=0&&l<=size)p=Math.round(100f*l/size);
    t=i.getIntExtra("temperature",-999);
+   mv=i.getIntExtra("voltage",0);
+   charging=i.getIntExtra("status",0)==BatteryManager.BATTERY_STATUS_CHARGING;
+   int ua=c.getSystemService(BatteryManager.class).getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
+   if(ua!=Integer.MIN_VALUE)ma=ua/1000;
    power=i.getIntExtra("plugged",0)!=0;
   }
  }
@@ -25,7 +29,10 @@ public class Check extends JobService {
   SharedPreferences s=prefs(c);
   if(!s.getBoolean("active",false))return;
   Reading r=new Reading(c);
-  String action=Rules.decide(s.getInt("mode",0),r.p,r.t,s.getBoolean("hot",false));
+  int profile=s.getInt("mode",0);
+  int lo=profile==4?s.getInt("lo",45):Rules.low[profile];
+  int hi=profile==4?s.getInt("hi",60):Rules.high[profile];
+  String action=Rules.decide(lo,hi,r.p,r.t,s.getBoolean("hot",false));
   s.edit().putBoolean("hot",action.equals("hot")).apply();
   boolean direct=s.getBoolean("direct",false);
   String url=direct?"":c.getSharedPreferences("settings",0).getString("url","");
@@ -36,9 +43,9 @@ public class Check extends JobService {
    action.equals("hold")?"V pásmu • beze změny":"Chybí údaj o teplotě nebo nabití";
   if(direct){
    try{
-    String state=Watch.apply(s,action);
+    String state=Watch.apply(c,s,action);
     if(!action.equals("unknown"))msg=state+(action.equals("hot")?" • teplotní pauza":"");
-   }catch(java.io.IOException e){error=true;msg="Řízení nedostupné • zkontrolujte oprávnění a napájení";}
+   }catch(java.io.IOException e){error=true;msg="Automatika selhala • "+e.getMessage()+" • ověřte napájení";}
   }else if(!url.isEmpty()&&!action.equals("unknown")){
    HttpsURLConnection h=null;
    try{
@@ -52,6 +59,7 @@ public class Check extends JobService {
    finally{if(h!=null)h.disconnect();}
   }
   if(!s.getBoolean("active",false)||direct!=s.getBoolean("direct",false)||(!direct&&!url.equals(c.getSharedPreferences("settings",0).getString("url",""))))return;
+  History.record(c,r,action,error);
   s.edit().putString("last",android.text.format.DateFormat.format("dd.MM. HH:mm",System.currentTimeMillis())+"   "+msg).apply();
   NotificationManager n=c.getSystemService(NotificationManager.class);
   n.createNotificationChannel(new NotificationChannel("limits","Meze baterie",4));

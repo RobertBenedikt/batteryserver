@@ -1,8 +1,16 @@
 # Battery Saver
 
-**[Download APK](https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/BatterySaver.apk?version=7)** · [Česky](README.md) · [SHA-256](update.json) · Android 8+ · Czech interface
+**[Download APK](https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/BatterySaver.apk?version=8)** · [Česky](README.md) · [SHA-256](update.json) · Android 8+ · Czech interface
 
 Monitor charge level and temperature on an Android phone that stays plugged in for weeks, such as a home server or wall panel. Battery Saver updates the former batteryserver app in place. Keep it installed to preserve settings.
+
+## What's new in 1.4.0
+
+The app detects the manufacturer, model and Android version, lists supported controls and follows the system light or dark theme. Monitoring works on stock Android, GrapheneOS and LineageOS without Play services. Pixel monitoring needs no root and leaves system limits unchanged.
+
+- **Vlastní meze** sets custom thresholds from 1 to 100%, at least two percentage points apart. Picking a profile alone does not enable direct control.
+- **Historie baterie a odběru** shows a charge graph over 24 hours, 7 days or 30 days and the latest 150 readings within that window. Temperature, charging state, current and estimated battery power stay on the device. Power is calculated from battery current and voltage, not wall power. A dash means unavailable. Older versions collected no history.
+- **Note8** checks access explicitly, reports failed attempts and verifies both the switch and Android charging state during a pause.
 
 ![Switch-on and switch-off levels for all four profiles](docs/profiles.svg)
 
@@ -18,7 +26,9 @@ Monitor charge level and temperature on an Android phone that stays plugged in f
 |---|---|
 | Alerts, including Pixel | Leave direct control unchecked and the URL empty. You receive alerts and switch power manually. |
 | Smart plug | Enter the HTTPS webhook from the [setup guide](docs/plug.md). Use a dedicated charger outlet. |
-| Experimental direct control | Only for a Galaxy Note8 greatlte running Android 13 with batt_slate_mode and an app root manager. Check **Přímé řízení Note8** and leave the URL blank. Granting su gives this app full root access. ADB debugging alone is insufficient. |
+| Experimental direct control | Only for a Galaxy Note8 greatlte running Android 13 with batt_slate_mode and switch access. Leave the URL empty and tap **Ověřit a zapnout automatiku Note8**. Granting su gives this app full root access. ADB debugging alone is insufficient. |
+
+**Temporary Note8 access** expires on reboot. If an administrator explicitly assigns the driver group to the app UID before upgrading a legacy active alerts-only configuration without a webhook, the upgrade activates direct control once. Stop monitoring and reboot before uninstalling to prevent UID reuse. After restarting, app-level su or a renewed grant is required. “Pouze upozornění” means alerts only.
 
 The low threshold requests power on. The high threshold requests power off. Between them the previous state is retained. At 40 °C the app requests a pause until 36 °C, then applies the profile again. Checks run roughly every 15 minutes. Direct mode listens for battery changes and checks every 30 seconds while the service runs. Android may defer checks.
 
@@ -26,7 +36,7 @@ The low threshold requests power on. The high threshold requests power off. Betw
 
 ## GitHub updates
 
-Starting with 1.3.2, tap **Povolení instalace aktualizací**, allow Battery Saver as an installation source in Android, return and tap **Zkontrolovat aktualizace** (check now). Upgrade older versions once using the APK above.
+Starting with 1.4.0, tap **Povolení instalace aktualizací**, allow Battery Saver as an installation source in Android, return and tap **Zkontrolovat aktualizace** (check now). Upgrade older versions once using the APK above.
 
 Automatic checks default to every six hours, independently of monitoring. Clear the checkbox under **Aktualizace z GitHubu** to disable them. Android may require confirmation through a notification. Updates need a higher versionCode in update.json on main, a matching APK SHA-256, the same package name and the installed signing identity. Source-only commits do not trigger installation.
 
