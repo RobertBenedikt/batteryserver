@@ -1,6 +1,6 @@
 # Battery Saver
 
-**[Stáhnout APK · Download APK](https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/BatterySaver.apk?version=10)** · [English guide](README.en.md) · [SHA-256](update.json) · Android 8+ · CZ UI
+**[Stáhnout APK · Download APK](https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/BatterySaver.apk?version=11)** · [English guide](README.en.md) · [SHA-256](update.json) · Android 8+ · CZ UI
 
 > [!IMPORTANT]
 > **Přímé zapínání a vypínání nabíjení v telefonu obvykle vyžaduje ROOT.** Na podporovaném Galaxy Note8 (greatlte, Android 13) jsme ověřili automatické zastavení nabíjení i po restartu s **Magiskem** a trvale povoleným přístupem superuživatele (su) pro Battery Saver. Samotné ladění ROOT přes ADB aplikaci trvalý přístup nezajistí. Magisk je jedna z možností správy rootu. Ani root sám nezaručuje podporu jiného telefonu.
@@ -25,7 +25,7 @@ V části **Způsob řízení** vyberte **Automatika** a zkontrolujte náhled p�
 
 Aplikace rozpozná výrobce, model a verzi Androidu. Zobrazí dostupné možnosti řízení a přizpůsobí barvy systémovému motivu. Na běžném Androidu, GrapheneOS a LineageOS funguje dohled bez služeb Google. Na Pixelu nevyžaduje root a nemění systémové limity.
 
-- **Vlastní meze** umožňují nastavit dolní i horní hranici od 1 do 100 % s odstupem alespoň dvou bodů. Výběr pásma sám o sobě nezapne přímé řízení.
+- **Vlastní meze** mají od verze 1.5.1 dva posuvníky. Dolní a horní mez nastavíte po 1 % s odstupem alespoň dvou procentních bodů. Změny potvrďte tlačítkem **Uložit a spustit kontrolu**. Výběr pásma sám o sobě nezapne přímé řízení.
 - **Historie baterie a odběru** zobrazí graf nabití za 24 hodin, 7 nebo 30 dní a posledních 150 měření ve zvoleném období. Teplota, stav, proud a výkon zůstávají v telefonu. Výkon je odhad z napětí a proudu baterie, nikoli spotřeba ze zásuvky. Nedostupné hodnoty označuje pomlčka. Starší verze historii nesbíraly.
 - **Note8** má samostatné ověření práv. Pokud přístup chybí, aplikace oznámí chybu. Při pauze kontroluje přepínač a stav hlášený Androidem.
 

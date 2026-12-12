@@ -1,6 +1,6 @@
 # Battery Saver
 
-**[Download APK](https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/BatterySaver.apk?version=10)** · [Česky](README.md) · [SHA-256](update.json) · Android 8+ · Czech interface
+**[Download APK](https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/BatterySaver.apk?version=11)** · [Česky](README.md) · [SHA-256](update.json) · Android 8+ · Czech interface
 
 > [!IMPORTANT]
 > **Switching phone charging on and off directly usually requires root access.** On the supported Galaxy Note8 (greatlte, Android 13), we verified that Battery Saver automatically paused charging after a reboot with **Magisk** configured to grant persistent superuser (su) access. Rooted ADB debugging alone does not give the app persistent access. Magisk is one option for managing root. Root alone does not guarantee support for other phones.
@@ -25,7 +25,7 @@ Under **Způsob řízení**, select **Automatika** and review the preview before
 
 The app detects the manufacturer, model and Android version, lists supported controls and follows the system light or dark theme. Monitoring works on stock Android, GrapheneOS and LineageOS without Play services. Pixel monitoring needs no root and leaves system limits unchanged.
 
-- **Vlastní meze** sets custom thresholds from 1 to 100%, at least two percentage points apart. Picking a profile alone does not enable direct control.
+- **Vlastní meze** uses separate low and high sliders in version 1.5.1. Adjust them in 1% steps, at least two percentage points apart. Tap **Uložit a spustit kontrolu** to apply. Picking a profile alone does not enable direct control.
 - **Historie baterie a odběru** shows a charge graph over 24 hours, 7 days or 30 days and the latest 150 readings within that window. Temperature, charging state, current and estimated battery power stay on the device. Power is calculated from battery current and voltage, not wall power. A dash means unavailable. Older versions collected no history.
 - **Note8** checks access explicitly, reports failed attempts and verifies both the switch and Android charging state during a pause.
 

@@ -14,6 +14,9 @@ class Rules {
   return plugged&&p>=hi&&(method==ALERT||(method==SYSTEM&&hi<80));
  }
  static int[] low={45,55,70,45}, high={65,80,90,60};
+ static int slider(boolean lower,int value,int other){
+  return lower?Math.max(1,Math.min(value,other-2)):Math.min(100,Math.max(value,other+2));
+ }
  static boolean valid(int lo,int hi){return lo>=1 && hi<=100 && hi-lo>=2;}
  static boolean pause(String a,boolean wasPaused){
   if(a.equals("hot")||a.equals("off"))return true;

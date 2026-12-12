@@ -68,12 +68,36 @@ public class Main extends Activity {
   RadioButton custom=new RadioButton(this);custom.setId(105);custom.setText("Vlastní meze");custom.setTextColor(ink);custom.setTextSize(16);modes.addView(custom);
   modes.check(101+s.getInt("mode",0));add(modes,-1);
   LinearLayout fields=new LinearLayout(this);
-  EditText[] bounds={new EditText(this),new EditText(this)};
-  for(int j=0;j<2;j++){
-   EditText v=bounds[j];v.setInputType(2);v.setText(""+s.getInt(j==0?"lo":"hi",j==0?45:60));v.setTextColor(ink);
-   TextView title=new TextView(this);title.setText(j==0?"Od % ":" Do % ");title.setTextColor(ink);
-   fields.addView(title);fields.addView(v,new LinearLayout.LayoutParams(0,-2,1));
+  fields.setOrientation(LinearLayout.VERTICAL);
+  SeekBar lower=new SeekBar(this),upper=new SeekBar(this);
+  int savedLow=s.getInt("lo",45),savedHigh=s.getInt("hi",60);
+  if(!Rules.valid(savedLow,savedHigh)){savedLow=45;savedHigh=60;}
+  for(SeekBar bar:new SeekBar[]{lower,upper}){
+   bar.setMax(100);bar.setMin(1);bar.setKeyProgressIncrement(1);
+   bar.setProgress(bar==lower?savedLow:savedHigh);
+   bar.setMinimumHeight(dp(48));
   }
+  for(SeekBar bar:new SeekBar[]{lower,upper}){
+   String name=bar==lower?"Dolní mez":"Horní mez";
+   TextView title=new TextView(this);title.setTextColor(ink);title.setTextSize(16);
+   fields.addView(title);fields.addView(bar,-1,dp(48));
+   Runnable display=()->{
+    String value=name+"  ·  "+bar.getProgress()+" %";
+    title.setText(value);bar.setContentDescription(value);
+   };
+   display.run();
+   bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+    public void onProgressChanged(SeekBar changed,int value,boolean user){
+     int constrained=Rules.slider(changed==lower,value,changed==lower?upper.getProgress():lower.getProgress());
+     if(value!=constrained)changed.setProgress(constrained);
+     display.run();
+    }
+    public void onStartTrackingTouch(SeekBar v){}
+    public void onStopTrackingTouch(SeekBar v){}
+   });
+  }
+  TextView gap=new TextView(this);gap.setTextColor(ink);gap.setTextSize(14);
+  gap.setText("Meze musí být od sebe alespoň 2 procentní body.");fields.addView(gap);
   add(fields,-1);fields.setVisibility(modes.getCheckedRadioButtonId()==105?0:8);
   modes.setOnCheckedChangeListener((g,id)->fields.setVisibility(id==105?0:8));
   label("Na dolní mezi připojit, na horní odpojit. Od 40 °C pauza do 36 °C. Kontrola přibližně po 15 minutách, systém ji může odložit.",15,0);
@@ -106,11 +130,9 @@ public class Main extends Activity {
     Watch.verifiedAccess()||s.getBoolean("direct",false),url.length()>0,device.monitor());
   JobScheduler js=getSystemService(JobScheduler.class);
   Runnable save=()->{
-   int low=45,high=60;
-   if(modes.getCheckedRadioButtonId()==105){
-    try{low=Integer.parseInt(bounds[0].getText().toString());high=Integer.parseInt(bounds[1].getText().toString());}
-    catch(NumberFormatException e){bounds[0].setError("Vyplňte obě meze");return;}
-    if(!Rules.valid(low,high)){bounds[1].setError("Meze 1–100 %, rozdíl alespoň 2 body");return;}
+   int low=lower.getProgress(),high=upper.getProgress();
+   if(modes.getCheckedRadioButtonId()==105&&!Rules.valid(low,high)){
+    Toast.makeText(this,"Zkontrolujte odstup mezí",1).show();return;
    }
    String u=url.getText().toString().trim();
    int pick=control.getCheckedRadioButtonId()-201;

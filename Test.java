@@ -47,6 +47,13 @@ class Test{
   assert Rules.select(0,false,false,Rules.monitor(0,true))==Rules.ALERT;
   assert Rules.select(0,false,true,Rules.monitor(-1,true))==Rules.PLUG;
   count+=3;
+  for(int other=3;other<=100;other++)for(int target=1;target<=100;target++){
+   int low=Rules.slider(true,target,other);
+   int high=Rules.slider(false,target,other-2);
+   assert Rules.valid(low,other)&&low==(target<=other-2?target:other-2);
+   assert Rules.valid(other-2,high)&&high==(target>=other?target:other);
+   count+=2;
+  }
   System.out.println(count+" OK");
  }
 }
