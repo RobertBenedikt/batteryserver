@@ -17,7 +17,8 @@ import javax.net.ssl.HttpsURLConnection;
 import org.json.JSONObject;
 
 public class Updates extends JobService {
- static final String BASE="https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/";
+ static final String BASE="https://raw.githubusercontent.com/RobertBenedikt/batteryserver/";
+ static final String HEAD="https://api.github.com/repos/RobertBenedikt/batteryserver/git/ref/heads/main";
  static final ExecutorService worker=Executors.newSingleThreadExecutor();
  static SharedPreferences prefs(Context c){return c.getSharedPreferences("updates",0);}
  static void schedule(Context c){
@@ -33,11 +34,11 @@ public class Updates extends JobService {
   auto.setChecked(prefs(m).getBoolean("enabled",true));m.add(auto,-1);
   auto.setOnCheckedChangeListener((v,on)->{prefs(m).edit().putBoolean("enabled",on).apply();schedule(m);});
   TextView info=m.label("",14,0xffd5f3e7);
-  Runnable refresh=()->info.setText("Battery Saver "+version(m)+"\n"+prefs(m).getString("message","Zatím bez kontroly"));
-  refresh.run();
+  m.updateInfo=info;
   m.button("Zkontrolovat aktualizace",m.green,()->{
-   info.setText("Kontroluji GitHub…");
-   worker.execute(()->{check(m.getApplicationContext(),true);m.runOnUiThread(refresh);});
+   status(m,"Kontroluji GitHub…",null);
+   render(m);
+   worker.execute(()->{check(m.getApplicationContext(),true);m.runOnUiThread(()->render(m));});
   });
   m.label("Instaluje se jen novější APK se stejným podpisem. Android může vyžadovat povolení zdroje nebo potvrzení instalace.",14,0);
   m.button("Povolení instalace aktualizací",-1,()->{
@@ -45,12 +46,20 @@ public class Updates extends JobService {
    catch(ActivityNotFoundException e){Toast.makeText(m,"Nastavení není dostupné",1).show();}
   });
  }
+ static void render(Main m){
+  if(m.updateInfo==null)return;
+  SharedPreferences p=prefs(m);
+  String result=p.getString("checkedFor","").equals(version(m))?
+    p.getString("message","Zatím bez kontroly"):"Tuto verzi jste zatím nekontrolovali.";
+  String text="V telefonu  "+version(m)+"\nGitHub při posledním načtení  "+p.getString("remote","—")+"\n"+result;
+  if(!text.contentEquals(m.updateInfo.getText()))m.updateInfo.setText(text);
+ }
  static String version(Context c){
   try{return c.getPackageManager().getPackageInfo(c.getPackageName(),0).versionName;}
   catch(Exception e){return "?";}
  }
  static void status(Context c,String msg,Intent action){
-  prefs(c).edit().putString("message",android.text.format.DateFormat.format("dd.MM. HH:mm",System.currentTimeMillis())+"  "+msg).apply();
+  prefs(c).edit().putString("checkedFor",version(c)).putString("message",android.text.format.DateFormat.format("dd.MM. HH:mm",System.currentTimeMillis())+"  "+msg).apply();
   NotificationManager n=c.getSystemService(NotificationManager.class);
   if(action==null){n.cancel(72);return;}
   n.createNotificationChannel(new NotificationChannel("updates","Aktualizace",3));
@@ -58,7 +67,8 @@ public class Updates extends JobService {
     .setContentText(msg).setAutoCancel(true).setContentIntent(PendingIntent.getActivity(c,72,action,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT)).build());
  }
  static void get(String path,OutputStream out,int limit)throws IOException{
-  HttpsURLConnection h=(HttpsURLConnection)new URL(BASE+path).openConnection();
+  HttpsURLConnection h=(HttpsURLConnection)new URL(path).openConnection();
+  h.setRequestProperty("User-Agent","BatterySaver-Android");h.setRequestProperty("Cache-Control","no-cache");
   h.setInstanceFollowRedirects(false);h.setConnectTimeout(12000);h.setReadTimeout(20000);h.setUseCaches(false);
   try{
    if(h.getResponseCode()!=200)throw new IOException();
@@ -74,24 +84,35 @@ public class Updates extends JobService {
    PackageManager pm=c.getPackageManager();
    PackageInfo old=pm.getPackageInfo(c.getPackageName(),PackageManager.GET_SIGNATURES);
    ByteArrayOutputStream data=new ByteArrayOutputStream();
-   get("update.json?installed="+old.versionCode,data,4096);
+   // Resolve the branch once. Metadata and APK must be from the same commit.
+   String ref;
+   try{
+    get(HEAD,data,16384);
+    ref=new JSONObject(data.toString("UTF-8")).getJSONObject("object").getString("sha");
+    if(!ref.matches("[a-f0-9]{40}"))throw new IOException();
+   }catch(IOException unavailable){ref="refs/heads/main";}
+   data.reset();
+   get(BASE+ref+"/update.json",data,4096);
    JSONObject meta=new JSONObject(data.toString("UTF-8"));
    int code=meta.getInt("versionCode");
+   String remote=meta.getString("versionName");
+   if(!remote.matches("[0-9]+[.][0-9]+[.][0-9]+"))throw new IOException();
+   prefs(c).edit().putString("remote",remote).apply();
    android.util.Log.i("BatterySaver","GitHub versionCode="+code+" installed="+old.versionCode);
    if(code<old.versionCode){status(c,"Na GitHubu je zatím starší vydání",null);return;}
-   if(code==old.versionCode){status(c,"Máte aktuální verzi",null);return;}
+   if(code==old.versionCode){status(c,ref.contains("/")?"Záložní zdroj nehlásí novější verzi":"Ověřeno na GitHubu • verze se shodují",null);return;}
    MessageDigest digest=MessageDigest.getInstance("SHA-256");
    try(OutputStream out=new java.security.DigestOutputStream(new FileOutputStream(apk),digest)){
-    get("BatterySaver.apk?version="+code,out,16*1024*1024);
+    get(BASE+ref+"/BatterySaver.apk",out,16*1024*1024);
    }
    String hash=String.format("%064x",new java.math.BigInteger(1,digest.digest()));
    if(!hash.equals(meta.getString("sha256")))throw new SecurityException();
    PackageInfo next=pm.getPackageArchiveInfo(apk.getPath(),PackageManager.GET_SIGNATURES);
-   if(next==null||!old.packageName.equals(next.packageName)||next.versionCode!=code||
+   if(next==null||!old.packageName.equals(next.packageName)||next.versionCode!=code||!remote.equals(next.versionName)||
       old.signatures==null||old.signatures.length!=1||!Arrays.equals(old.signatures,next.signatures))throw new SecurityException();
    if(!manual&&!prefs(c).getBoolean("enabled",true))return;
    if(!pm.canRequestPackageInstalls()){
-    status(c,"Nová verze • povolte instalaci a zopakujte kontrolu",new Intent(c,Main.class));return;
+    status(c,"Verze "+remote+" • povolte instalaci a zopakujte kontrolu",new Intent(c,Main.class));return;
    }
    PackageInstaller installer=pm.getPackageInstaller();
    PackageInstaller.SessionParams p=new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
@@ -107,7 +128,7 @@ public class Updates extends JobService {
     session.commit(callback.getIntentSender());
    }catch(Exception e){installer.abandonSession(id);throw e;}
   }catch(SecurityException e){status(c,"Aktualizace zamítnuta • ověření selhalo",new Intent(c,Main.class));}
-   catch(Exception e){prefs(c).edit().putString("message","Kontrola selhala. Zkontrolujte připojení a opakujte.").apply();}
+   catch(Exception e){status(c,"Kontrola selhala. Ověřte síť a opakujte.",null);}
    finally{apk.delete();}
  }
  public static class Result extends BroadcastReceiver{

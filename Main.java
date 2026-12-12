@@ -7,7 +7,7 @@ import android.graphics.drawable.*;
 import android.widget.*;
 import android.view.*;
 public class Main extends Activity {
- LinearLayout box; TextView level,log; SharedPreferences s; Handler timer=new Handler();
+ LinearLayout box; TextView level,log,updateInfo; SharedPreferences s; Handler timer=new Handler();
  boolean dark;
  int green=0xff006857,ink=0xff102f32;
  int dp(int x){return Math.round(x*getResources().getDisplayMetrics().density);}
@@ -30,6 +30,7 @@ public class Main extends Activity {
   boolean on=s.getBoolean("active",false);
   level.append("\n"+(r.charging?"Nabíjí":"Nenabíjí")+" · "+History.current(r.ma,r.mv));
   log.setText((on?"Aktivní • "+names[s.getInt("mode",0)]+(s.getBoolean("direct",false)?" • přímé řízení Note8":getSharedPreferences("settings",0).getString("url","").isEmpty()?" • pouze upozornění":" • zásuvka")+"\n"+s.getString("last","Kontroluji…"):"Dohled vypnut")+(getSystemService(NotificationManager.class).areNotificationsEnabled()?"":"\nOznámení jsou zakázaná"));
+  Updates.render(Main.this);
   timer.postDelayed(this,2500);
  }};
  String[] names={"Stálý provoz","Každý den","Rezerva","Server 24/7","Vlastní"};

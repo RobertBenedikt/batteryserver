@@ -1,6 +1,6 @@
 # Battery Saver
 
-**[Download APK](https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/BatterySaver.apk?version=8)** · [Česky](README.md) · [SHA-256](update.json) · Android 8+ · Czech interface
+**[Download APK](https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/BatterySaver.apk?version=9)** · [Česky](README.md) · [SHA-256](update.json) · Android 8+ · Czech interface
 
 Monitor charge level and temperature on an Android phone that stays plugged in for weeks, such as a home server or wall panel. Battery Saver updates the former batteryserver app in place. Keep it installed to preserve settings.
 
@@ -35,6 +35,8 @@ The low threshold requests power on. The high threshold requests power off. Betw
 **Before leaving a device unattended**, test a full cycle, a reboot and network loss. A paused Note8 runs on battery and may fully discharge if permissions are lost. Tap **Vypnout dohled** (stop monitoring) and verify charging before uninstalling or revoking root. Keep manufacturer safeguards enabled. The app cannot guarantee protection from damage.
 
 ## GitHub updates
+ 
+Since 1.4.1, the installed and last retrieved versions are shown separately. Background results refresh the screen. The app resolves main via the GitHub API and fetches metadata and APK from that same commit. If the API is unavailable it falls back to the main branch.
 
 Starting with 1.4.0, tap **Povolení instalace aktualizací**, allow Battery Saver as an installation source in Android, return and tap **Zkontrolovat aktualizace** (check now). Upgrade older versions once using the APK above.
 

@@ -1,6 +1,6 @@
 # Battery Saver
 
-**[Stáhnout APK · Download APK](https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/BatterySaver.apk?version=8)** · [English guide](README.en.md) · [SHA-256](update.json) · Android 8+ · CZ UI
+**[Stáhnout APK · Download APK](https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/BatterySaver.apk?version=9)** · [English guide](README.en.md) · [SHA-256](update.json) · Android 8+ · CZ UI
 
 Battery Saver hlídá stav baterie a teplotu telefonů, které zůstávají dlouho na nabíječce. Hodí se třeba pro domácí server nebo nástěnný panel. Navazuje na aplikaci batteryserver. Při aktualizaci ji neodinstalovávejte, aby zůstalo uložené nastavení.
 
@@ -35,6 +35,8 @@ Na dolní mezi se má nabíjení zapnout, na horní vypnout. Uvnitř pásma se s
 **Před bezobslužným provozem** vyzkoušejte celý cyklus, restart a ztrátu sítě. Pozastavený Note8 čerpá energii z baterie a při ztrátě oprávnění se může vybít. Před odinstalací nebo odebráním rootu stiskněte **Vypnout dohled** a ověřte, že nabíjení pokračuje. Ponechte zapnuté ochrany výrobce. Aplikace nezaručuje ochranu před poškozením.
 
 ## Aktualizace z GitHubu
+ 
+Od 1.4.1 jsou verze v telefonu a poslední verze načtená z GitHubu zobrazeny odděleně. Výsledek se obnovuje i po kontrole na pozadí. Aplikace se přes GitHub API dotáže na poslední commit větve main a načítá popis vydání i APK ze stejného commitu. Při nedostupnosti API zkusí soubory větve main.
 
 Od verze 1.4.0 otevřete **Povolení instalace aktualizací**, povolte Battery Saver jako zdroj, vraťte se a stiskněte **Zkontrolovat aktualizace**. Pokud máte starší verzi, nejdřív jednou nainstalujte APK výše.
 
