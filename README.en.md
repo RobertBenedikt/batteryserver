@@ -1,5 +1,7 @@
 # Battery Saver
 
+**Authors** · [Robert Benedikt](https://github.com/RobertBenedikt) (concept and device testing) and OpenAI Codex (AI assistant, code and documentation).
+
 **[Download APK](https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/BatterySaver.apk?version=11)** · [Česky](README.md) · [SHA-256](update.json) · Android 8+ · Czech interface
 
 > [!IMPORTANT]
