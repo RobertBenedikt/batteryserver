@@ -1,6 +1,6 @@
 # Battery Saver
 
-**[Stáhnout APK · Download APK](https://raw.githubusercontent.com/RobertBenedikt/batteryserver/main/BatterySaver.apk)** · [English guide](README.en.md) · [SHA-256](update.json) · Android 8+ · CZ UI
+**[Stáhnout APK · Download APK](https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/BatterySaver.apk?version=7)** · [English guide](README.en.md) · [SHA-256](update.json) · Android 8+ · CZ UI
 
 Battery Saver hlídá stav baterie a teplotu telefonů, které zůstávají dlouho na nabíječce. Hodí se třeba pro domácí server nebo nástěnný panel. Navazuje na aplikaci batteryserver. Při aktualizaci ji neodinstalovávejte, aby zůstalo uložené nastavení.
 
@@ -26,7 +26,7 @@ Na dolní mezi se má nabíjení zapnout, na horní vypnout. Uvnitř pásma se s
 
 ## Aktualizace z GitHubu
 
-Od verze 1.3.1 otevřete **Povolení instalace aktualizací**, povolte Battery Saver jako zdroj, vraťte se a stiskněte **Zkontrolovat aktualizace**. Pokud máte starší verzi, nejdřív jednou nainstalujte APK výše.
+Od verze 1.3.2 otevřete **Povolení instalace aktualizací**, povolte Battery Saver jako zdroj, vraťte se a stiskněte **Zkontrolovat aktualizace**. Pokud máte starší verzi, nejdřív jednou nainstalujte APK výše.
 
 Kontrola je výchozím nastavením zapnutá každých šest hodin nezávisle na dohledu. Vypnete ji samostatným políčkem. Android může vyžádat potvrzení v oznámení. Aplikace přijme pouze vyšší versionCode ze souboru update.json na větvi main, se shodným SHA-256 souboru, názvem balíčku a podpisem instalované aplikace. Změna samotných zdrojových kódů instalaci nespustí.
 

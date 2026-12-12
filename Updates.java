@@ -17,7 +17,7 @@ import javax.net.ssl.HttpsURLConnection;
 import org.json.JSONObject;
 
 public class Updates extends JobService {
- static final String BASE="https://raw.githubusercontent.com/RobertBenedikt/batteryserver/main/";
+ static final String BASE="https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/";
  static final ExecutorService worker=Executors.newSingleThreadExecutor();
  static SharedPreferences prefs(Context c){return c.getSharedPreferences("updates",0);}
  static void schedule(Context c){
@@ -74,13 +74,15 @@ public class Updates extends JobService {
    PackageManager pm=c.getPackageManager();
    PackageInfo old=pm.getPackageInfo(c.getPackageName(),PackageManager.GET_SIGNATURES);
    ByteArrayOutputStream data=new ByteArrayOutputStream();
-   get("update.json",data,4096);
+   get("update.json?installed="+old.versionCode,data,4096);
    JSONObject meta=new JSONObject(data.toString("UTF-8"));
    int code=meta.getInt("versionCode");
-   if(code<=old.versionCode){status(c,"Máte aktuální verzi",null);return;}
+   android.util.Log.i("BatterySaver","GitHub versionCode="+code+" installed="+old.versionCode);
+   if(code<old.versionCode){status(c,"Na GitHubu je zatím starší vydání",null);return;}
+   if(code==old.versionCode){status(c,"Máte aktuální verzi",null);return;}
    MessageDigest digest=MessageDigest.getInstance("SHA-256");
    try(OutputStream out=new java.security.DigestOutputStream(new FileOutputStream(apk),digest)){
-    get("BatterySaver.apk",out,16*1024*1024);
+    get("BatterySaver.apk?version="+code,out,16*1024*1024);
    }
    String hash=String.format("%064x",new java.math.BigInteger(1,digest.digest()));
    if(!hash.equals(meta.getString("sha256")))throw new SecurityException();
