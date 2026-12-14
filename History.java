@@ -57,8 +57,8 @@ final class History {
    View graph=new View(m){
     protected void onDraw(Canvas c){
      Paint pen=new Paint(Paint.ANTI_ALIAS_FLAG);pen.setStrokeWidth(m.dp(2));float w=getWidth()-20,h=getHeight()-24;
-     pen.setColor(0x40779898);for(int i=0;i<5;i++)c.drawLine(10,12+h*i/4,10+w,12+h*i/4,pen);
-     pen.setColor(m.dark?0xff72e8be:m.green);float x=-1,y=0;
+     pen.setColor(0x50828de0);for(int i=0;i<5;i++)c.drawLine(10,12+h*i/4,10+w,12+h*i/4,pen);
+     pen.setColor(m.dark?0xffa8b7ff:m.green);float x=-1,y=0;
      for(float[] v:points){
       float a=10+w*v[0],z=12+h*(1-v[1]/100);
       if(x>=0)c.drawLine(x,y,a,z,pen);c.drawCircle(a,z,m.dp(2),pen);x=a;y=z;

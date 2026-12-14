@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="320" viewBox="0 0 900 320">
-<rect width="900" height="320" rx="24" fill="#102f32"/>
+<rect width="900" height="320" rx="24" fill="#0c0e19"/>
 <g font-family="sans-serif" font-size="19" fill="#f3faf6">
 <text x="34" y="46" font-weight="bold" font-size="25">Battery Saver</text>
-<text x="290" y="46" fill="#8de3c6">Zapnout / On</text><text x="705" y="46" fill="#ffca86">Vypnout / Off</text>
-<path d="M290 100H840M290 155H840M290 210H840M290 265H840" stroke="#335054" stroke-width="10" stroke-linecap="round"/>
-<path d="M537 100H647M592 155H730M675 210H785M537 265H620" stroke="#88dfc0" stroke-width="10"/>
-<g fill="#ffca86"><circle cx="647" cy="100" r="8"/><circle cx="730" cy="155" r="8"/><circle cx="785" cy="210" r="8"/><circle cx="620" cy="265" r="8"/></g>
+<text x="290" y="46" fill="#64defc">Zapnout / On</text><text x="705" y="46" fill="#c494ff">Vypnout / Off</text>
+<path d="M290 100H840M290 155H840M290 210H840M290 265H840" stroke="#393e59" stroke-width="10" stroke-linecap="round"/>
+<path d="M537 100H647M592 155H730M675 210H785M537 265H620" stroke="#a8b7ff" stroke-width="10"/>
+<g fill="#c494ff"><circle cx="647" cy="100" r="8"/><circle cx="730" cy="155" r="8"/><circle cx="785" cy="210" r="8"/><circle cx="620" cy="265" r="8"/></g>
 <text x="34" y="106">Stálý provoz / Stationary</text><text x="475" y="89">45%</text><text x="659" y="89">65%</text>
 <text x="34" y="161">Každý den / Daily</text><text x="530" y="144">55%</text><text x="742" y="144">80%</text>
 <text x="34" y="216">Rezerva / Reserve</text><text x="613" y="199">70%</text><text x="797" y="199">90%</text>

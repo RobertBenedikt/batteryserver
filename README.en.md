@@ -2,7 +2,7 @@
 
 ![Developed with OpenAI Codex](https://img.shields.io/badge/Developed_with-OpenAI_Codex-412991?logo=openai&logoColor=white)
 
-**[Download APK](https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/BatterySaver.apk?version=11)** · [Česky](README.md) · [SHA-256](update.json) · Android 8+ · Czech interface
+**[Download APK](https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/BatterySaver.apk?version=12)** · [Česky](README.md) · [SHA-256](update.json) · Android 8+ · Czech interface
 
 **Robert Benedikt** · Independent community project.
 
@@ -13,9 +13,15 @@
 
 Monitor charge level and temperature on an Android phone that stays plugged in for weeks, such as a home server or wall panel. Battery Saver updates the former batteryserver app in place. Keep it installed to preserve settings.
 
+## Dashboard in version 2.0
+
+- The gauge shows battery level and status. Temperature, current and voltage appear below it. The profile card shows saved thresholds and the control method.
+- Tap **Upravit profil a meze** to edit the profile. Choose **Profil → Vlastní → Meze nabíjení** for both sliders. Expand **Další nastavení** for the control method, Note8 access check and Home Assistant URL.
+- **Historie** opens recorded readings. **Nastavení** contains updates, diagnostics and an option to follow the system theme. Dark mode is the default.
+
 ## Automatic selection and diagnostics · 1.5.0
 
-Open **Diagnostika zařízení** for device identity, detected OS, access and recommended control. **Baterie systému** opens Android battery settings. OS identification uses visible system packages and build information. Hidden identifiers may leave the distribution unknown.
+Open **Diagnostika zařízení** for device identity, detected OS, access and recommended control. **Nastavení baterie telefonu** opens Android battery settings. OS identification uses visible system packages and build information. Hidden identifiers may leave the distribution unknown.
 
 Under **Způsob řízení**, select **Automatika** and review the preview before saving. Direct control requires verified access. On the Note8, tap **Ověřit přístup** in diagnostics to check access. Authorize su only if intended. Once saved, the plug and direct control never silently switch to each other. Switch manually and verify power.
 
@@ -29,8 +35,8 @@ Under **Způsob řízení**, select **Automatika** and review the preview before
 
 The app detects the manufacturer, model and Android version, lists supported controls and follows the system light or dark theme. Monitoring works on stock Android, GrapheneOS and LineageOS without Play services. Pixel monitoring needs no root and leaves system limits unchanged.
 
-- **Vlastní meze** uses separate low and high sliders in version 1.5.1. Adjust them in 1% steps, at least two percentage points apart. Tap **Uložit a spustit kontrolu** to apply. Picking a profile alone does not enable direct control.
-- **Historie baterie a odběru** shows a charge graph over 24 hours, 7 days or 30 days and the latest 150 readings within that window. Temperature, charging state, current and estimated battery power stay on the device. Power is calculated from battery current and voltage, not wall power. A dash means unavailable. Older versions collected no history.
+- **Meze nabíjení** provides separate low and high sliders. Adjust them in 1% steps, at least two percentage points apart. Tap **Uložit změny** to save. Picking a profile alone does not enable direct control.
+- **Historie** shows a charge graph over 24 hours, 7 days or 30 days and the latest 150 readings within that window. Temperature, charging state, current and estimated battery power stay on the device. Power is calculated from battery current and voltage, not wall power. A dash means unavailable. Older versions collected no history.
 - **Note8** checks access explicitly, reports failed attempts and verifies both the switch and Android charging state during a pause.
 
 ![Switch-on and switch-off levels for all four profiles](docs/profiles.svg)
@@ -39,7 +45,7 @@ The app detects the manufacturer, model and Android version, lists supported con
 
 1. Install the APK, open the app and allow notifications. On GrapheneOS allow network access for updates and smart plug control.
 2. Pick **Stálý provoz** for stationary use, **Každý den** for daily use, **Rezerva** for longer power outages or **Server 24/7** for a 45–60% window.
-3. Choose a control method below. Tap **Uložit a spustit kontrolu** (save and start monitoring). Check the last reading time, then verify monitoring resumes after a restart.
+3. Choose a control method below. Tap **Zapnout dohled** (start monitoring) or **Uložit změny** (save changes). Check the last reading time, then verify monitoring resumes after a restart.
 
 ![Illustrated setup for selecting a profile, starting monitoring and enabling updates](docs/setup.svg)
 

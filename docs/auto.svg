@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="288" viewBox="0 0 900 288">
-<rect width="900" height="288" rx="22" fill="#102f32"/>
+<rect width="900" height="288" rx="22" fill="#0c0e19"/>
 <g font-family="sans-serif" font-size="18" fill="#f3faf6">
 <text x="34" y="43" font-size="23" font-weight="bold">Automatika • První dostupná volba / First available option</text>
-<path d="M47 86V250" stroke="#77d8b8" stroke-width="2"/>
-<g fill="#77d8b8"><circle cx="47" cy="86" r="13"/><circle cx="47" cy="141" r="13"/><circle cx="47" cy="196" r="13"/><circle cx="47" cy="251" r="13"/></g>
-<g fill="#102f32" text-anchor="middle" font-weight="bold"><text x="47" y="92">1</text><text x="47" y="147">2</text><text x="47" y="202">3</text><text x="47" y="257">4</text></g>
+<path d="M47 86V250" stroke="#a8b7ff" stroke-width="2"/>
+<g fill="#a8b7ff"><circle cx="47" cy="86" r="13"/><circle cx="47" cy="141" r="13"/><circle cx="47" cy="196" r="13"/><circle cx="47" cy="251" r="13"/></g>
+<g fill="#0c0e19" text-anchor="middle" font-weight="bold"><text x="47" y="92">1</text><text x="47" y="147">2</text><text x="47" y="202">3</text><text x="47" y="257">4</text></g>
 <text x="80" y="92">Note8 • ověřený přístup / verified access</text><text x="540" y="92">Přepínač / Direct control</text>
 <text x="80" y="147">Home Assistant • HTTPS webhook</text><text x="540" y="147">Zásuvka / Smart plug</text>
 <text x="80" y="202">Pixel • GrapheneOS • zapnuto / on / ?</text><text x="540" y="202">Dohled / Monitor 80%</text>

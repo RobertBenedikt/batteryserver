@@ -2,7 +2,7 @@
 
 ![Developed with OpenAI Codex](https://img.shields.io/badge/Developed_with-OpenAI_Codex-412991?logo=openai&logoColor=white)
 
-**[Stáhnout APK · Download APK](https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/BatterySaver.apk?version=11)** · [English guide](README.en.md) · [SHA-256](update.json) · Android 8+ · CZ UI
+**[Stáhnout APK · Download APK](https://raw.githubusercontent.com/RobertBenedikt/batteryserver/refs/heads/main/BatterySaver.apk?version=12)** · [English guide](README.en.md) · [SHA-256](update.json) · Android 8+ · CZ UI
 
 **Robert Benedikt** · Nezávislý komunitní projekt.
 
@@ -13,9 +13,15 @@
 
 Battery Saver hlídá stav baterie a teplotu telefonů, které zůstávají dlouho na nabíječce. Hodí se třeba pro domácí server nebo nástěnný panel. Navazuje na aplikaci batteryserver. Při aktualizaci ji neodinstalovávejte, aby zůstalo uložené nastavení.
 
+## Nový přehled ve verzi 2.0
+
+- **Přehled** ukazuje stav nabití, teplotu, proud a napětí. Na kartě profilu uvidíte uložené meze a způsob řízení.
+- **Upravit profil a meze** otevře samostatnou stránku. Zvolte **Profil → Vlastní → Meze nabíjení** a upravte oba posuvníky. V části **Další nastavení** najdete způsob řízení, ověření Note8 a adresu pro Home Assistant.
+- **Historie** otevře záznamy baterie. V **Nastavení** jsou aktualizace, diagnostika a přepínač pro světlý a tmavý motiv podle systému. Výchozí motiv je tmavý.
+
 ## Automatika a diagnostika · 1.5.0
 
-Otevřete **Diagnostika zařízení**. Uvidíte model, rozpoznaný systém, dostupná oprávnění a doporučený způsob řízení. **Baterie systému** otevře nastavení Androidu. Systém se rozpoznává podle dostupných systémových balíčků a údajů o sestavení. Pokud je Android skryje, přesná distribuce zůstane neurčená.
+Otevřete **Diagnostika zařízení**. Uvidíte model, rozpoznaný systém, dostupná oprávnění a doporučený způsob řízení. **Nastavení baterie telefonu** otevře nastavení Androidu. Systém se rozpoznává podle dostupných systémových balíčků a údajů o sestavení. Pokud je Android skryje, přesná distribuce zůstane neurčená.
 
 V části **Způsob řízení** vyberte **Automatika** a zkontrolujte náhled před uložením. Přímé řízení vyžaduje ověřený přístup. Na Note8 lze v diagnostice zvolit **Ověřit přístup**. Pokud používáte správce root, povolte su jen po vlastním rozhodnutí. Po uložení se přímé řízení a zásuvka samy navzájem nepřepínají. Změnu proveďte ručně a zkontrolujte napájení.
 
@@ -29,8 +35,8 @@ V části **Způsob řízení** vyberte **Automatika** a zkontrolujte náhled p�
 
 Aplikace rozpozná výrobce, model a verzi Androidu. Zobrazí dostupné možnosti řízení a přizpůsobí barvy systémovému motivu. Na běžném Androidu, GrapheneOS a LineageOS funguje dohled bez služeb Google. Na Pixelu nevyžaduje root a nemění systémové limity.
 
-- **Vlastní meze** mají od verze 1.5.1 dva posuvníky. Dolní a horní mez nastavíte po 1 % s odstupem alespoň dvou procentních bodů. Změny potvrďte tlačítkem **Uložit a spustit kontrolu**. Výběr pásma sám o sobě nezapne přímé řízení.
-- **Historie baterie a odběru** zobrazí graf nabití za 24 hodin, 7 nebo 30 dní a posledních 150 měření ve zvoleném období. Teplota, stav, proud a výkon zůstávají v telefonu. Výkon je odhad z napětí a proudu baterie, nikoli spotřeba ze zásuvky. Nedostupné hodnoty označuje pomlčka. Starší verze historii nesbíraly.
+- **Meze nabíjení** mají od verze 1.5.1 dva posuvníky. Dolní a horní mez nastavíte po 1 % s odstupem alespoň dvou procentních bodů. Volbu potvrďte tlačítkem **Zapnout dohled** nebo **Uložit změny**. Výběr pásma sám o sobě nezapne přímé řízení.
+- **Historie** zobrazí graf nabití za 24 hodin, 7 nebo 30 dní a posledních 150 měření ve zvoleném období. Teplota, stav, proud a výkon zůstávají v telefonu. Výkon je odhad z napětí a proudu baterie, nikoli spotřeba ze zásuvky. Nedostupné hodnoty označuje pomlčka. Starší verze historii nesbíraly.
 - **Note8** má samostatné ověření práv. Pokud přístup chybí, aplikace oznámí chybu. Při pauze kontroluje přepínač a stav hlášený Androidem.
 
 ![Čtyři režimy a jejich meze zapnutí a vypnutí](docs/profiles.svg)
@@ -39,7 +45,7 @@ Aplikace rozpozná výrobce, model a verzi Androidu. Zobrazí dostupné možnost
 
 1. Nainstalujte APK, otevřete aplikaci a povolte oznámení. Na GrapheneOS ponechte síťový přístup, pokud chcete aktualizace nebo řízení zásuvky.
 2. Vyberte **Stálý provoz** pro trvalé připojení, **Každý den** pro běžné používání, **Rezerva** pro delší provoz při výpadku proudu nebo **Server 24/7** pro pásmo 45–60 %.
-3. Vyberte způsob řízení podle tabulky. Stiskněte **Uložit a spustit kontrolu**. Ověřte čas poslední kontroly a po restartu zkontrolujte, že dohled pokračuje.
+3. Vyberte způsob řízení podle tabulky. Stiskněte **Zapnout dohled** nebo **Uložit změny**. Ověřte čas poslední kontroly a po restartu zkontrolujte, že dohled pokračuje.
 
 ![Schéma ovládání od výběru režimu po povolení aktualizací](docs/setup.svg)
 
