@@ -1,5 +1,13 @@
 package cz.baterie.straz;
 class Rules {
+ // Note8 on Android 13 and this d2x build exposes current_now in mA through BatteryManager.
+ // Never infer units from magnitude: tiny currents also occur on standard Android.
+ static final String D2X_MA_BUILD="samsung/lineage_d2x/d2x:14/AP2A.240905.003/eng.root.20241218.034749:userdebug/release-keys";
+ static int currentMa(int raw,String fingerprint, String device, int sdk){
+  if(raw==Integer.MIN_VALUE||("greatlte".equals(device)&&sdk==33)||D2X_MA_BUILD.equals(fingerprint))return raw;
+  return (int)((raw+(raw<0?-500L:500L))/1000L);
+ }
+
  static final int AUTO=0,DIRECT=1,SYSTEM=2,PLUG=3,ALERT=4;
  // Select an actuator only on save. Re-evaluate the passive monitor at each check.
  static boolean monitor(int cap,boolean graphPixel){return cap==1||(cap<0&&graphPixel);}

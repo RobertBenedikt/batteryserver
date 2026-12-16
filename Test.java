@@ -2,6 +2,22 @@ package cz.baterie.straz;
 class Test{
  public static void main(String[] args){
   int count=0;
+  String d2x=Rules.D2X_MA_BUILD;
+  assert Rules.currentMa(1650,d2x,"d2x",34)==1650;
+  assert Rules.currentMa(402,d2x,"d2x",34)==402;
+  assert Rules.currentMa(-367,d2x,"d2x",34)==-367;
+  assert Rules.currentMa(0,d2x,"d2x",34)==0;
+  assert Rules.currentMa(Integer.MIN_VALUE,d2x,"d2x",34)==Integer.MIN_VALUE;
+  assert Rules.currentMa(Integer.MIN_VALUE,"other","d2x",34)==Integer.MIN_VALUE;
+  assert Rules.currentMa(1650000,"other","d2x",34)==1650;
+  assert Rules.currentMa(-367500,"other","d2x",34)==-368;
+  assert Rules.currentMa(1000,"other","d2x",34)==1;
+  assert Rules.currentMa(402,"other","d2x",34)==0;
+  assert Rules.currentMa(1650,"","greatlte",33)==1650;
+  assert Rules.currentMa(-793,"","greatlte",33)==-793;
+  assert Rules.currentMa(1650000,"","greatlte",34)==1650;
+  assert Rules.currentMa(1650000,"","pixel",33)==1650;
+  count+=14;
   for(int m=0;m<4;m++)for(int p=0;p<=100;p++){
    String normal=p<=Rules.low[m]?"on":p>=Rules.high[m]?"off":"hold";
    assert Rules.decide(m,p,399,false).equals(normal);
