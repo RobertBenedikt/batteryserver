@@ -79,3 +79,7 @@ Aplikace kontaktuje GitHub pro kontrolu verze a stažení APK. Neposílá tam st
 - **OpenAI Codex (GPT-6)** – Vývoj softwaru s podporou AI, implementace, bezpečnostní kontrola, testování a dokumentace.
 
 *Projekt vznikl ve spolupráci Roberta Benedikta a OpenAI Codex.*
+
+### Podpis EntryTax · 26. 12. 2026
+
+Položka O aplikaci zobrazuje „Powered with ❤️ EntryTax s.r.o.“. Ověřena kompilace zdrojů proti Android SDK 35. Změna bude dostupná po příštím vydání APK.

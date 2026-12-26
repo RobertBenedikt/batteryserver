@@ -45,6 +45,7 @@ public class Updates extends JobService {
    try{m.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+m.getPackageName())));}
    catch(ActivityNotFoundException e){Toast.makeText(m,"Nastavení není dostupné",1).show();}
   });
+  m.button("O aplikaci",-1,()->new android.app.AlertDialog.Builder(m).setTitle("Battery Saver").setMessage("Powered with ❤️ EntryTax s.r.o.").setPositiveButton("Zavřít",null).show());
  }
  static void render(Main m){
   if(m.updateInfo==null)return;
